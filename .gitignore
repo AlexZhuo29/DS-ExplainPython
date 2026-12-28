@@ -1,8 +1,9 @@
 # build output
 dist/
 
-# generated types
+# generated types & synced content
 .astro/
+.generated/
 
 # dependencies
 node_modules/

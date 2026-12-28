@@ -1,6 +1,12 @@
 // @ts-check
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+
+const sidebarPath = new URL('./.generated/sidebar.json', import.meta.url);
+const sidebar = fs.existsSync(sidebarPath)
+  ? JSON.parse(fs.readFileSync(sidebarPath, 'utf8'))
+  : [];
 
 // https://astro.build/config
 export default defineConfig({
@@ -34,20 +40,8 @@ export default defineConfig({
           borderRadius: '0.5rem',
         },
       },
-      sidebar: [
-        {
-          label: 'Getting Started',
-          items: [{ autogenerate: { directory: '01-getting-started' } }],
-        },
-        {
-          label: 'Control Flow',
-          items: [{ autogenerate: { directory: '02-control-flow' } }],
-        },
-        {
-          label: 'Functions',
-          items: [{ autogenerate: { directory: '03-functions' } }],
-        },
-      ],
+      // Generated automatically from the Contents/ folder by scripts/sync-contents.mjs
+      sidebar,
     }),
   ],
 });
