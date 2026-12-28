@@ -11,13 +11,13 @@ const sidebar = fs.existsSync(sidebarPath)
 // https://astro.build/config
 export default defineConfig({
   // Replace with your GitHub Pages URL: https://<username>.github.io
-  site: 'https://DS-ExplainPython.github.io',
+  site: 'https://AlexZhuo29.github.io',
 
   // Set this to '/<repo-name>' when deploying to a GitHub project repository.
   // Remove this `base` line completely if deploying to:
   //   - a user/org site (https://<username>.github.io), or
   //   - a custom domain (https://example.com).
-  base: '/PythonLearningWebsite',
+  base: '/DS-ExplainPython',
 
   integrations: [
     starlight({
