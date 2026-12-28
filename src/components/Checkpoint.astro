@@ -1,0 +1,242 @@
+---
+interface Props {
+  question: string;
+  options: string[];
+  /** 0-based index of the correct option */
+  answer: number;
+  explanation: string;
+  title?: string;
+}
+
+const {
+  question,
+  options,
+  answer,
+  explanation,
+  title = 'Checkpoint',
+} = Astro.props;
+
+const id = `cp-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<section
+  class="checkpoint"
+  data-checkpoint
+  data-answer={String(answer)}
+  data-explanation={explanation}
+  aria-labelledby={`${id}-title`}
+>
+  <div class="checkpoint__header">
+    <span class="checkpoint__label" id={`${id}-title`}>{title}</span>
+  </div>
+
+  <p class="checkpoint__question">{question}</p>
+
+  <div class="checkpoint__options" role="group" aria-label={question}>
+    {options.map((option, index) => (
+      <button
+        type="button"
+        class="checkpoint__option"
+        data-option-index={String(index)}
+      >
+        <span class="checkpoint__key">{String.fromCharCode(65 + index)}</span>
+        <span class="checkpoint__text">{option}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="checkpoint__feedback" data-feedback role="status" aria-live="polite" hidden>
+    <p class="checkpoint__status" data-status></p>
+    <p class="checkpoint__explanation" data-explanation-text></p>
+  </div>
+</section>
+
+<style>
+  .checkpoint {
+    margin-block: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background-color: var(--sl-color-gray-6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  .checkpoint__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+
+  .checkpoint__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-accent-high);
+  }
+
+  .checkpoint__question {
+    margin: 0 0 1rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    line-height: 1.5;
+  }
+
+  .checkpoint__options {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .checkpoint__option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background-color: var(--sl-color-black);
+    color: var(--sl-color-gray-1);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .checkpoint__option:hover:not(:disabled) {
+    border-color: var(--sl-color-accent);
+    background-color: var(--sl-color-accent-low);
+  }
+
+  .checkpoint__option:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .checkpoint__option:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .checkpoint__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.3rem;
+    background-color: var(--sl-color-gray-5);
+    color: var(--sl-color-white);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .checkpoint__option[data-state='correct'] {
+    border-color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.14);
+    color: var(--sl-color-white);
+  }
+
+  .checkpoint__option[data-state='correct'] .checkpoint__key {
+    background-color: #16a34a;
+    color: #ffffff;
+  }
+
+  .checkpoint__option[data-state='incorrect'] {
+    border-color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.12);
+    color: var(--sl-color-white);
+  }
+
+  .checkpoint__option[data-state='incorrect'] .checkpoint__key {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+
+  .checkpoint__feedback {
+    margin-top: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.45rem;
+    background-color: var(--sl-color-black);
+    border: 1px solid var(--sl-color-gray-5);
+  }
+
+  .checkpoint__status {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .checkpoint__status[data-result='correct'] {
+    color: #22c55e;
+  }
+
+  .checkpoint__status[data-result='incorrect'] {
+    color: #f87171;
+  }
+
+  :root[data-theme='light'] .checkpoint__status[data-result='correct'] {
+    color: #15803d;
+  }
+
+  :root[data-theme='light'] .checkpoint__status[data-result='incorrect'] {
+    color: #b91c1c;
+  }
+
+  .checkpoint__explanation {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  function initCheckpoints() {
+    const checkpoints = document.querySelectorAll<HTMLElement>('[data-checkpoint]');
+
+    for (const root of checkpoints) {
+      if (root.dataset.initialized === 'true') continue;
+      root.dataset.initialized = 'true';
+
+      const correctIndex = Number(root.dataset.answer);
+      const explanation = root.dataset.explanation ?? '';
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-option-index]');
+      const feedback = root.querySelector<HTMLElement>('[data-feedback]');
+      const statusEl = root.querySelector<HTMLElement>('[data-status]');
+      const explanationEl = root.querySelector<HTMLElement>('[data-explanation-text]');
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const selectedIndex = Number(button.dataset.optionIndex);
+          const isCorrect = selectedIndex === correctIndex;
+
+          for (const btn of buttons) {
+            const idx = Number(btn.dataset.optionIndex);
+            delete btn.dataset.state;
+            if (idx === correctIndex && isCorrect) {
+              btn.dataset.state = 'correct';
+            } else if (idx === selectedIndex && !isCorrect) {
+              btn.dataset.state = 'incorrect';
+            }
+          }
+
+          if (feedback && statusEl && explanationEl) {
+            statusEl.textContent = isCorrect ? 'Correct!' : 'Not quite — try again.';
+            statusEl.dataset.result = isCorrect ? 'correct' : 'incorrect';
+            explanationEl.textContent = isCorrect
+              ? explanation
+              : 'Think about how Python evaluates that line, then pick another option.';
+            feedback.hidden = false;
+          }
+        });
+      }
+    }
+  }
+
+  initCheckpoints();
+  document.addEventListener('astro:page-load', initCheckpoints);
+</script>
