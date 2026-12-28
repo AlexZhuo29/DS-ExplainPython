@@ -8,6 +8,7 @@
     "dev": "node scripts/sync-contents.mjs && astro dev",
     "build": "node scripts/sync-contents.mjs && astro build",
     "preview": "astro preview",
+    "check:routes": "node scripts/check-routes.mjs",
     "astro": "astro"
   },
   "dependencies": {

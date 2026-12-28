@@ -29,7 +29,7 @@ export default defineConfig({
           icon: 'github',
           label: 'GitHub',
           // Replace <username>/<repo-name> if you fork or rename this repository.
-          href: 'https://github.com/AlexZhuo29/PythonLearningWebsite',
+          href: 'https://github.com/AlexZhuo29/DS-ExplainPython',
         },
       ],
       // Expressive Code uses Shiki under the hood for syntax highlighting (including Python),
