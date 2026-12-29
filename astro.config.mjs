@@ -22,7 +22,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Python Learning Guide',
-      description: 'A beginner-friendly, static guide to learning Python 3 step by step.',
+      description: 'A beginner-friendly, static guide to learning Python step by step.',
       customCss: ['./src/styles/custom.css'],
       social: [
         {

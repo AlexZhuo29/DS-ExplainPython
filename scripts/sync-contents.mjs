@@ -251,7 +251,7 @@ function main() {
     'description: "Complete navigation index generated automatically from the Contents folder."',
     '---',
     '',
-    'This site is generated directly from every Markdown file in the `Contents/` folder. Adding, editing, or removing files there updates the site on the next build.',
+    'This site contains lessons on many coding concepts for beginners to learn',
     '',
     ...buildIndexSections(tree, 2),
   ];
